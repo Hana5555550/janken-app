@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>じゃんけんアプリ 💖</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff9ccf 0%, #ffccd5 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.5s;
+        }
+
+        .container {
+            background: #fff0f6;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(255, 182, 193, 0.5);
+            width: 460px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #d6336c;
+            font-size: 28px;
+        }
+
+        button.choice {
+            margin: 10px;
+            padding: 14px 28px;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            background: #ff6f91;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+        }
+
+        button.choice:hover {
+            transform: scale(1.15);
+            background: #ff4f81;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #c2185b;
+            min-height: 28px;
+        }
+
+        #extra-msg {
+            margin-top: 8px;
+            font-size: 16px;
+            color: #8e24aa;
+            min-height: 22px;
+        }
+
+        #score {
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+
+        .win {
+            background: #ff80ab;
+            color: white;
+        }
+
+        .lose {
+            background: #f48fb1;
+            color: white;
+        }
+
+        .draw {
+            background: #f8bbd0;
+            color: white;
+        }
+
+        #reset {
+            background: #ff4081;
+            margin-top: 20px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        #reset:hover {
+            background: #e91e63;
+            transform: scale(1.05);
+        }
+
+        .hand-display {
+            margin-top: 15px;
+            font-size: 42px;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+
+        .hand-label {
+            font-size: 14px;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        .hands-wrapper {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .shake {
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateY(0px);
+            }
+
+            25% {
+                transform: translateY(-10px);
+            }
+
+            50% {
+                transform: translateY(0px);
+            }
+
+            75% {
+                transform: translateY(-5px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>じゃんけんアプリ 💖</h1>
+        <div>
+            <button class="choice" data-choice="グー">✊ グー</button>
+            <button class="choice" data-choice="チョキ">✌️ チョキ</button>
+            <button class="choice" data-choice="パー">🖐️ パー</button>
+        </div>
+
+        <div class="hands-wrapper">
+            <div>
+                <div class="hand-display" id="user-hand">❓</div>
+                <div class="hand-label">あなたの手</div>
+            </div>
+            <div>
+                <div class="hand-display" id="comp-hand">❓</div>
+                <div class="hand-label">コンピュータの手</div>
+            </div>
+        </div>
+
+        <div id="result">ここに結果が表示されます</div>
+        <div id="extra-msg"></div>
+
+        <div id="score">
+            <span class="badge win">勝ち: <span id="win">0</span></span>
+            <span class="badge lose">負け: <span id="lose">0</span></span>
+            <span class="badge draw">引き分け: <span id="draw">0</span></span>
+        </div>
+
+        <div>
+            <button id="reset">🔄 カウンタをリセット</button>
+        </div>
+    </div>
+
+    <script>
+        $(function () {
+            let win = 0, lose = 0, draw = 0;
+            const hands = ["グー", "チョキ", "パー"];
+            const handIcons = { "グー": "✊", "チョキ": "✌️", "パー": "🖐️" };
+
+            $(".choice").click(function () {
+                const user = $(this).data("choice");
+                const comp = hands[Math.floor(Math.random() * 3)];
+
+                $("#result").text("ジャンケン…");
+                $("#extra-msg").text("");
+                $("#user-hand, #comp-hand").text("❓");
+
+                setTimeout(() => {
+                    $("#result").text("ポン！");
+                    $("#user-hand, #comp-hand").addClass("shake");
+
+                    setTimeout(() => {
+                        $("#user-hand").text(handIcons[user]);
+                        $("#comp-hand").text(handIcons[comp]);
+                        $("#user-hand, #comp-hand").removeClass("shake");
+
+                        let resultText = "";
+                        let extraText = "";
+                        let bgColor = "linear-gradient(135deg, #ff9ccf 0%, #ffccd5 100%)"; // デフォルトピンク
+
+                        if (user === comp) {
+                            draw++;
+                            resultText = "引き分け！";
+                            bgColor = "linear-gradient(135deg, #fff59d 0%, #fff176 100%)"; // 黄色
+                        } else if (
+                            (user === "グー" && comp === "チョキ") ||
+                            (user === "チョキ" && comp === "パー") ||
+                            (user === "パー" && comp === "グー")
+                        ) {
+                            win++;
+                            resultText = "🎉 あなたの勝ち！";
+                            extraText = "前の人にお菓子をもらおう！🍬";
+                            bgColor = "linear-gradient(135deg, #a5d6a7 0%, #81c784 100%)"; // 緑
+                        } else {
+                            lose++;
+                            resultText = "💥 あなたの負け！";
+                            extraText = "右隣の人にランチをプレゼントしよう！🍱";
+                            bgColor = "linear-gradient(135deg, #ef9a9a 0%, #e57373 100%)"; // 赤
+                        }
+
+                        $("#result").text(resultText);
+                        $("#extra-msg").text(extraText);
+                        $("#win").text(win);
+                        $("#lose").text(lose);
+                        $("#draw").text(draw);
+
+                        // 背景一瞬変化
+                        $("body").css("background", bgColor);
+                        setTimeout(() => {
+                            $("body").css("background", "linear-gradient(135deg, #ff9ccf 0%, #ffccd5 100%)");
+                        }, 500);
+
+                    }, 400);
+                }, 500);
+            });
+
+            $("#reset").click(function () {
+                win = lose = draw = 0;
+                $("#win, #lose, #draw").text(0);
+                $("#result").text("ここに結果が表示されます");
+                $("#extra-msg").text("");
+                $("#user-hand, #comp-hand").text("❓");
+                $("body").css("background", "linear-gradient(135deg, #ff9ccf 0%, #ffccd5 100%)");
+            });
+        });
+    </script>
+</body>
+
+</html>
